@@ -14,7 +14,7 @@ The communication protocol is very simple, and designed to cover a wide range of
 | ---- | ---- | ---- | ---- |
 | Number of words in payload | Sender ID | Target ID | Command Byte |
 
-Followed immediately by the number of words specified in the header.
+Followed immediately by the number of words specified in the header, and finally followed by the CRC32 of the header and payload.
 
 ## Peripheral ID
 
