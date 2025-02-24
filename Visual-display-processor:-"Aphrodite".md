@@ -52,4 +52,103 @@ As each command queue is processed by the VDP, an interrupt is generated. While 
 Modifying memory belonging to a command queue after it has been submitted by the VDP, and before the VDP indicates that the queue has been processed, is undefined behavior and should be avoided.
 
 ## Internal VDP registers
-TODO
+These "registers" are used to control various aspects of how geometry is rendered. To avoid having to explicitly synchronize with the VDP, these registers can only be set from a command queue.
+
+| Register Number | Register | Usage |
+| -------- | -------- | ----- |
+| 0 | FBDIM | lower 16 bits: framebuffer width, upper 16 bits: framebuffer height |
+| 1 | VUSTRIDE | Size of each vertex in a submitted draw list (in words) |
+| 2..9 | VULAYOUT0..VULAYOUT7 | bits 0..2: slot type, bits 3..31: offset from base address (in words) |
+| 10..73 | VUCDATA0..VUCDATA15 | Array of 16 vec4 values which can be used by VU programs |
+| 74 | VUPROGADDR | Address of 64-instruction VU program |
+| 75 | FOGENCOL | bit 0: fog enable, bit 8..31: 24-bit RGB |
+| 76..139 | FOGTBL0..FOGTBL63 | Array of 64 1-byte values for fog density lookup |
+| 140 | CLIPXY | lower 16 bits: clip rect X, upper 16 bits: clip rect Y |
+| 141 | CLIPWH | lower 16 bits: clip rect width, upper 16 bits: clip rect height |
+| 142 | VPXY | lower 16 bits: viewport rect X, upper 16 bits: viewport rect Y |
+| 143 | VPWH | lower 16 bits: viewport rect width, upper 16 bits: viewport rect height |
+| 144 | DEPTH | bit 0: depth write enable, bit 1: depth test enable, bit 2..4: depth compare op |
+| 145 | BLEND | bit 0: blend enable, bit 1..2: blend equation, bit 3..6: src factor, bit 7..10: dst factor |
+| 146 | CULL | bit 0: enable backface culling, bit 1: winding order |
+| 147 | TUCONF | bit 0: enable, bit 1: filter, bit 2: wrap U, bit 3: wrap V, bit 4..6: format, bit 7..9: log2(size x) - 1, bit 10..12: log2(size y) - 1, bit 13: swizzle enable, bit 14: swizzle enable, bit 15: reserved (repeat for remaining 16 bits - lower 16 bits correspond to TU0, upper 16 bits correspond to TU1 |
+| 148 | TU0ADDR | Address of texture to be sampled by TU0 |
+| 149 | TU1ADDR | Address of texture to be sampled by TU1 |
+| 150 | TCOMBINE | bit 0..1: source 0, bit 2..3: source 1, bit 4..5: source 2, bit 6..7: source 3, bit 8..10: op 1, bit 11..13: op 2, bit 14..16: op 3 |
+
+## VU Layout Slot Types
+Allowed values for slot type (encoded in lower 3 bits of VU layout registers):
+| Value | Type |
+| -------- | -------- |
+| 0 | FLOAT1 |
+| 1 | FLOAT2 |
+| 2 | FLOAT3 |
+| 3 | FLOAT4 |
+| 4 | UNORM4 |
+| 5 | SNORM4 |
+
+## Depth Compare Op
+Allowed values for depth compare op (encoded in bits 2..4 of DEPTH register):
+| Value | Type |
+| -------- | -------- |
+| 0 | NEVER |
+| 1 | ALWAYS |
+| 2 | EQUAL |
+| 3 | NOTEQUAL |
+| 4 | LESS |
+| 5 | LEQUAL |
+| 6 | GREATER |
+| 7 | GEQUAL |
+
+## Blend Equation
+Allowed values for blend equation (encoded in bits 1..2 of BLEND register):
+| Value | Type |
+| -------- | -------- |
+| 0 | ADD |
+| 1 | SUBTRACT |
+| 2 | INV_SUBTRACT |
+
+## Blend Factor
+Allowed values for src & dst factors (encoded in bits 3..6 and bits 7..10 of BLEND register):
+| Value | Type |
+| -------- | -------- |
+| 0 | ZERO |
+| 1 | ONE |
+| 2 | SRC_COLOR |
+| 3 | SRC_ALPHA |
+| 4 | INV_SRC_COLOR |
+| 5 | INV_SRC_ALPHA |
+| 6 | DST_COLOR |
+| 7 | DST_ALPHA |
+| 8 | INV_DST_COLOR |
+| 9 | INV_DST_ALPHA |
+
+## Texture Format
+Allowed values for texture format (encoded in bits 4..6 and bits 20..22 of TUCONF register):
+| Value | Type |
+| -------- | -------- |
+| 0 | RGB565 |
+| 1 | RGBA5551 |
+| 2 | RGBA4444 |
+| 3 | RGBA8888 |
+| 4 | NBTC0 |
+| 5 | NBTC1 |
+
+## Texture Combine Source
+Allowed values for tex combine source (encoded in bits 0..1, 2..3, 4..5, and 6..7 of TCOMBINE register):
+| Value | Type |
+| -------- | -------- |
+| 0 | TU0 |
+| 1 | TU1 |
+| 2 | COL0 |
+| 3 | COL1 |
+
+## Texture Combine Op
+Allowed values for tex combine op (encoded in bits 8..10, 11..13, and 14..16 of TCOMBINE register):
+| Value | Type |
+| -------- | -------- |
+| 0 | NONE |
+| 1 | ADD |
+| 2 | SUB |
+| 3 | MIX |
+| 4 | MUL |
+| 5 | DOT3 |
