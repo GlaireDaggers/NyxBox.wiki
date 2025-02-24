@@ -134,3 +134,6 @@ When controlling a rumble pack, the set state request has a single word which is
 | Lower 16 bits | Upper 16 bits |
 | ---- | ---- |
 | u16 rumble intensity | u16 rumble duration (milliseconds) |
+
+## Device connect/disconnect
+Note that there is no explicit device connect/disconnect mechanism - in other words, in order to detect issues such as the user removing a memory card or unplugging a controller, the device must be polled at regular intervals. A timeout can be implemented such that if a device fails to respond to a request within some time window, the device will be considered "disconnected".
