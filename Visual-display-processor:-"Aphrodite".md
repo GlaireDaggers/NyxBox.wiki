@@ -70,7 +70,7 @@ These "registers" are used to control various aspects of how geometry is rendere
 | 144 | DEPTH | bit 0: depth write enable, bit 1: depth test enable, bit 2..4: depth compare op |
 | 145 | BLEND | bit 0: blend enable, bit 1..2: blend equation, bit 3..6: src factor, bit 7..10: dst factor |
 | 146 | CULL | bit 0: enable backface culling, bit 1: winding order |
-| 147 | TUCONF | bit 0: enable, bit 1: filter, bit 2: wrap U, bit 3: wrap V, bit 4..6: format, bit 7..9: log2(size x) - 1, bit 10..12: log2(size y) - 1, bit 13: swizzle enable, bit 14: swizzle enable, bit 15: reserved (repeat for remaining 16 bits - lower 16 bits correspond to TU0, upper 16 bits correspond to TU1 |
+| 147 | TUCONF | bit 0: enable, bit 1: filter, bit 2: wrap U, bit 3: wrap V, bit 4..6: format, bit 7..9: log2(size x) - 1, bit 10..12: log2(size y) - 1, bit 13: swizzle enable, bit 14: mip enable, bit 15: reserved (repeat for remaining 16 bits - lower 16 bits correspond to TU0, upper 16 bits correspond to TU1 |
 | 148 | TU0ADDR | Address of texture to be sampled by TU0 |
 | 149 | TU1ADDR | Address of texture to be sampled by TU1 |
 | 150 | TCOMBINE | bit 0..1: source 0, bit 2..3: source 1, bit 4..5: source 2, bit 6..7: source 3, bit 8..10: op 1, bit 11..13: op 2, bit 14..16: op 3 |
