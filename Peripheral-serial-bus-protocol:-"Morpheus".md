@@ -29,7 +29,9 @@ Starting with h10, the most significant nibble identifies the physical controlle
 | h30 | Port C |
 | h40 | Port D |
 
-The least significant nibble identifies an individual device, allowing up to 16 devices to be connected to each port. For example, h10 may refer to a game controller connected to port A, while h11 could refer to a memory card plugged into the controller.
+The least significant nibble identifies a sub-device, allowing up to 16 devices to be connected to each port. For example, h10 may refer to a game controller connected to port A, while h11 could refer to a memory card plugged into the controller.
+
+In order to discover sub-devices, the CPU may issue a device info request to the main device connected to each controller port and then check the "sender ID" of the returned response. For example, a gamepad connected to port A with a memory card plugged in will send back a device info response with a "sender ID" of h11. In this case, the value does not identify the gamepad as h11, but rather indicates that there is also a sub-device available.
 
 ## Device Commands
 The command byte in the packet header may be one of the following values:
