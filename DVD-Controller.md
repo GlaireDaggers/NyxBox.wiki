@@ -1,10 +1,9 @@
-Exposes a small set of commands for reading game discs. A small set of registers are exposed to the CPU, mapped at h5000000:
+Exposes a small set of commands for reading game discs. A pair of registers are exposed to the CPU, mapped at h5000000:
 
 | Register | Address  | Usage | R/W   |
 | -------- | -------- | ----- | ----- |
 | STATUS | h5000000 | bit 0: reset/ready, bit 1: cmd tx fifo empty, bit 2: cmd tx fifo full, bit 3: cmd rx fifo empty, bit 4: cmd rx fifo full, bit 5: tray open/closed, bit 6: disc present | Read/Write |
-| CMDTX | h5000004 | Write to push words into command FIFO | Write |
-| CMDRX | h5000008 | Read to pull words from response FIFO | Write |
+| CMD | h5000004 | Write to push words into command FIFO, read to pull words from response FIFO | Read/Write |
 
 ## Commands
 Command ID is encoded in low 8 bits of command word.
