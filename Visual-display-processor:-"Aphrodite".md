@@ -159,7 +159,7 @@ Allowed values for tex combine op (encoded in bits 8..10, 11..13, and 14..16 of 
 | 5 | DOT3 |
 
 ## Vertex Unit
-The draw commands (draw triangle list/strip, draw line list/strip) take as input a list of 32-byte vertices in the following format:
+The draw commands (draw triangle list/strip, draw line list/strip) take as input a list of 40-byte vertices in the following format:
 
 - vec4 position
 - vec2 texcoord0
