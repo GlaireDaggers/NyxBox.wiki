@@ -21,7 +21,5 @@ The available modes are as follows:
 | Value | Type  |
 | -------- | -------- |
 | 0 | Main RAM -> Audio RAM |
-| 1 | Audio RAM -> Main RAM |
-| 2 | Main RAM -> Video RAM |
-| 3 | Video RAM -> Main RAM |
-| 4 | Disc Read Buffer -> Main RAM |
+| 1 | Main RAM -> Video RAM |
+| 2 | Disc Read Buffer -> Main RAM |
