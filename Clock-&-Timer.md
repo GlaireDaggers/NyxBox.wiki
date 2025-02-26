@@ -9,7 +9,7 @@ Several clock & timer registers are available to the CPU, mapped at h8000000 as 
 | CTRHI | h8000010 | Read to poll high 32 bits of counter | Read |
 
 ## Time & Date
-If RTC bit of CTRL is enabled, the TIME register will count up at 1Hz. At 86400, the TIME value resets to 0 & the DATE register will increment.
+If RTC bit of CTRL is enabled, the TIME register will count up at 1Hz. At 86400 seconds, the TIME value resets to 0 & the DATE register will increment.
 If RTC bit of CTRL is disabled, the TIME and DATE registers can both be written to update the current date & time.
 
 ## Timers
