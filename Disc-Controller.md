@@ -17,4 +17,4 @@ Command ID is encoded in low 8 bits of command word.
 | h04 | Close disc tray | 1 word (0 = ok, 1 = error) |
 
 ## Disc Reading
-When issuing a Read command to the DVD controller, on success the contents of that sector will be read into a 2KiB cache. The DMA controller must be used to transfer the data from that cache into main RAM
+When issuing a Read command to the disc controller, on success the contents of that sector will be read into a 2KiB cache. The DMA controller must be used to transfer the data from that cache into main RAM
