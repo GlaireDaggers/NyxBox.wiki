@@ -41,10 +41,10 @@ The command types are as follows:
 | ---- | ---- | ---- | ---- |
 | h00 | Write internal register | u8 cmd, u24 register index | Word 0: register value |
 | h01 | Process vertex list | u8 cmd, u24 vertex count | Word 0: src address, Word 1: dst address |
-| h02 | Draw triangle list | u8 cmd, u24 vertex count | Word 0: address |
-| h03 | Draw triangle strip | u8 cmd, u24 vertex count | Word 0: address |
-| h04 | Draw line list | u8 cmd, u24 vertex count | Word 0: address |
-| h05 | Draw line strip | u8 cmd, u24 vertex count | Word 0: address |
+| h02 | Draw triangle list | u8 cmd, u24 primitive count | Word 0: address |
+| h03 | Draw triangle strip | u8 cmd, u24 primitive count | Word 0: address |
+| h04 | Draw line list | u8 cmd, u24 primitive count | Word 0: address |
+| h05 | Draw line strip | u8 cmd, u24 primitive count | Word 0: address |
 | h06 | Clear color | u8 cmd | Word 0: color (RGBA) |
 | h07 | Clear depth | u8 cmd | Word 0: depth (float) |
 | hFF | End queue | u8 cmd, u24 token | n/a |
@@ -157,6 +157,9 @@ Allowed values for tex combine op (encoded in bits 8..10, 11..13, and 14..16 of 
 | 3 | MIX |
 | 4 | MUL |
 | 5 | DOT3 |
+
+## Addressing
+Note: All address & stride values provided to the VDP are in units of **32-bit words**, not bytes.
 
 ## Vertex Unit
 The draw commands (draw triangle list/strip, draw line list/strip) take as input a list of 40-byte vertices in the following format:
