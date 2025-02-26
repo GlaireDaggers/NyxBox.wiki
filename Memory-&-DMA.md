@@ -1,7 +1,7 @@
 Memory in the NyxBox is divided into the following groups:
 
 - Main RAM (16MiB)
-- Audio RAM (8MiB)
+- Audio RAM (4MiB)
 - Video RAM (8MiB)
 - Disc read buffer (2KiB)
 
