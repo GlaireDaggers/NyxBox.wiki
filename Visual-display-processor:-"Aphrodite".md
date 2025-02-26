@@ -157,3 +157,39 @@ Allowed values for tex combine op (encoded in bits 8..10, 11..13, and 14..16 of 
 | 3 | MIX |
 | 4 | MUL |
 | 5 | DOT3 |
+
+## Vertex Unit
+The draw commands (draw triangle list/strip, draw line list/strip) take as input a list of 32-byte vertices in the following format:
+
+- vec4 position
+- vec2 texcoord0
+- vec2 texcoord1
+- ubyte4 color0
+- ubyte4 color1
+
+The vertices are assumed to be in clip space. The Vertex Unit, or VU, may be used to transform vertices from another format as well as apply various effects like perspective projection, animation, etc.
+In order to do this, the VU needs to be configured first (setting the stride of each vertex, the layout of each field, address of a 64-instruction VU program to execute per vertex, and constant data to provide to the VU program). After this is done, the "process vertex list" command can be issued - it takes a source address of vertices to transform, and a destination address to write the transformed results to.
+
+## Texture Combine Pipeline
+The VDP features a three-step texture combine pipeline - each step combines a pair of sources into a single color before passing the results to the next step:
+
+```
+┌────┐  ┌─────┐  ┌────┐
+│ S1 │═>A op1 B<═│ S2 │
+└────┘  └─────┘  └────┘
+           ║
+   ╔═══════╝
+   ║    ┌─────┐  ┌────┐
+   ╚═══>A op2 B<═│ S3 │
+        └─────┘  └────┘
+           ║
+   ╔═══════╝
+   ║    ┌─────┐  ┌────┐
+   ╚═══>A op3 B<═│ S4 │
+        └─────┘  └────┘
+           ║
+           ╨
+         (out)
+```
+
+Each source can be one of: the output of TU0, the output of TU1, vertex color "color0", or vertex color "color1".
