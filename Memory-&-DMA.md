@@ -1,0 +1,27 @@
+Memory in the NyxBox is divided into the following groups:
+
+- Main RAM (16MiB)
+- Audio RAM (8MiB)
+- Video RAM (8MiB)
+- Disc read buffer (2KiB)
+
+Of these, the CPU only has direct access to Main RAM - meanwhile, other components often do not have any direct access to main RAM (for example, the VDP only has access to Video RAM). In order to move data between each type of RAM, the CPU must use the DMA controller.
+
+The DMA controller's registers are mapped at h7000000 as follows:
+
+| Register | Address  | Usage | R/W   |
+| -------- | -------- | ----- | ----- |
+| STATUS | h7000000 | bit 0: reset/ready, bit 1: busy/idle | Read/Write |
+| TMODE | h7000004 | Selects transfer mode | Write |
+| SIZE | h7000008 | Selects transfer size in words | Write |
+| SRCADDR | h700000C | Selects source address | Write |
+| DSTADDR | h7000010 | Selects destination address & begins the transfer | Write |
+
+The available modes are as follows:
+| Value | Type  |
+| -------- | -------- |
+| 0 | Main RAM -> Audio RAM |
+| 1 | Audio RAM -> Main RAM |
+| 2 | Main RAM -> Video RAM |
+| 3 | Video RAM -> Main RAM |
+| 4 | Disc Read Buffer -> Main RAM |
