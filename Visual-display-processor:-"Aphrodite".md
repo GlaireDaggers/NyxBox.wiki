@@ -43,8 +43,7 @@ The command types are as follows:
 | 01 | Draw list | u8 cmd, u2 topology, u22 vertex count | Word 0: address |
 | 02 | Clear color | u8 cmd | Word 0: color (RGBA) |
 | 03 | Clear depth | u8 cmd | Word 0: depth (float) |
-| 04 | Swap buffers | u8 cmd, u1 copy | Word 0: copy address |
-| 05 | End queue | u8 cmd, u24 token | n/a |
+| 04 | End queue | u8 cmd, u24 token | n/a |
 
 ## Command Processing
 As each command queue is processed by the VDP, an interrupt is generated. While handling this interrupt, the CPU can poll the contents of the CMD register to retrieve the "token" value of the command queue that was just processed - this is the same value which is encoded in the "end queue" command. This can be used to determine when a given command queue has been processed by the VDP, and can therefore be reused or freed.
@@ -57,23 +56,25 @@ These "registers" are used to control various aspects of how geometry is rendere
 | Register Number | Register | Usage |
 | -------- | -------- | ----- |
 | 0 | FBDIM | lower 16 bits: framebuffer width, upper 16 bits: framebuffer height |
-| 1 | VUSTRIDE | Size of each vertex in a submitted draw list (in words) |
-| 2..9 | VULAYOUT0..VULAYOUT7 | bits 0..2: slot type, bits 3..31: offset from base address (in words) |
-| 10..73 | VUCDATA0..VUCDATA15 | Array of 16 vec4 values which can be used by VU programs |
-| 74 | VUPROGADDR | Address of 64-instruction VU program |
-| 75 | FOGENCOL | bit 0: fog enable, bit 8..31: 24-bit RGB |
-| 76..139 | FOGTBL0..FOGTBL63 | Array of 64 1-byte values for fog density lookup |
-| 140 | CLIPXY | lower 16 bits: clip rect X, upper 16 bits: clip rect Y |
-| 141 | CLIPWH | lower 16 bits: clip rect width, upper 16 bits: clip rect height |
-| 142 | VPXY | lower 16 bits: viewport rect X, upper 16 bits: viewport rect Y |
-| 143 | VPWH | lower 16 bits: viewport rect width, upper 16 bits: viewport rect height |
-| 144 | DEPTH | bit 0: depth write enable, bit 1: depth test enable, bit 2..4: depth compare op |
-| 145 | BLEND | bit 0: blend enable, bit 1..2: blend equation, bit 3..6: src factor, bit 7..10: dst factor |
-| 146 | CULL | bit 0: enable backface culling, bit 1: winding order |
-| 147 | TUCONF | bit 0: enable, bit 1: filter, bit 2: wrap U, bit 3: wrap V, bit 4..6: format, bit 7..9: log2(size x) - 1, bit 10..12: log2(size y) - 1, bit 13: swizzle enable, bit 14: mip enable, bit 15: reserved (repeat for remaining 16 bits - lower 16 bits correspond to TU0, upper 16 bits correspond to TU1 |
-| 148 | TU0ADDR | Address of texture to be sampled by TU0 |
-| 149 | TU1ADDR | Address of texture to be sampled by TU1 |
-| 150 | TCOMBINE | bit 0..1: source 0, bit 2..3: source 1, bit 4..5: source 2, bit 6..7: source 3, bit 8..10: op 1, bit 11..13: op 2, bit 14..16: op 3 |
+| 1 | FBADDR | address of frame buffer |
+| 2 | DBADDR | address of display buffer |
+| 3 | VUSTRIDE | Size of each vertex in a submitted draw list (in words) |
+| 4..11 | VULAYOUT0..VULAYOUT7 | bits 0..2: slot type, bits 3..31: offset from base address (in words) |
+| 12..75 | VUCDATA0..VUCDATA15 | Array of 16 vec4 values which can be used by VU programs |
+| 76 | VUPROGADDR | Address of 64-instruction VU program |
+| 77 | FOGENCOL | bit 0: fog enable, bit 8..31: 24-bit RGB |
+| 78..141 | FOGTBL0..FOGTBL63 | Array of 64 1-byte values for fog density lookup |
+| 142 | CLIPXY | lower 16 bits: clip rect X, upper 16 bits: clip rect Y |
+| 143 | CLIPWH | lower 16 bits: clip rect width, upper 16 bits: clip rect height |
+| 144 | VPXY | lower 16 bits: viewport rect X, upper 16 bits: viewport rect Y |
+| 145 | VPWH | lower 16 bits: viewport rect width, upper 16 bits: viewport rect height |
+| 146 | DEPTH | bit 0: depth write enable, bit 1: depth test enable, bit 2..4: depth compare op |
+| 147 | BLEND | bit 0: blend enable, bit 1..2: blend equation, bit 3..6: src factor, bit 7..10: dst factor |
+| 148 | CULL | bit 0: enable backface culling, bit 1: winding order |
+| 149 | TUCONF | bit 0: enable, bit 1: filter, bit 2: wrap U, bit 3: wrap V, bit 4..6: format, bit 7..9: log2(size x) - 1, bit 10..12: log2(size y) - 1, bit 13: swizzle enable, bit 14: mip enable, bit 15: reserved (repeat for remaining 16 bits - lower 16 bits correspond to TU0, upper 16 bits correspond to TU1 |
+| 150 | TU0ADDR | Address of texture to be sampled by TU0 |
+| 151 | TU1ADDR | Address of texture to be sampled by TU1 |
+| 152 | TCOMBINE | bit 0..1: source 0, bit 2..3: source 1, bit 4..5: source 2, bit 6..7: source 3, bit 8..10: op 1, bit 11..13: op 2, bit 14..16: op 3 |
 
 ## VU Layout Slot Types
 Allowed values for slot type (encoded in lower 3 bits of VU layout registers):
