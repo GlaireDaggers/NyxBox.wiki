@@ -39,11 +39,15 @@ The CMD register is used to push the address of a command queue onto an internal
 The command types are as follows:
 | Value | Command type | Header | Params |
 | ---- | ---- | ---- | ---- |
-| 00 | Write internal register | u8 cmd, u24 register index | Word 0: register value |
-| 01 | Draw list | u8 cmd, u2 topology, u22 vertex count | Word 0: address |
-| 02 | Clear color | u8 cmd | Word 0: color (RGBA) |
-| 03 | Clear depth | u8 cmd | Word 0: depth (float) |
-| 04 | End queue | u8 cmd, u24 token | n/a |
+| h00 | Write internal register | u8 cmd, u24 register index | Word 0: register value |
+| h01 | Process vertex list | u8 cmd, u24 vertex count | Word 0: src address, Word 1: dst address |
+| h02 | Draw triangle list | u8 cmd, u24 vertex count | Word 0: address |
+| h03 | Draw triangle strip | u8 cmd, u24 vertex count | Word 0: address |
+| h04 | Draw line list | u8 cmd, u24 vertex count | Word 0: address |
+| h05 | Draw line strip | u8 cmd, u24 vertex count | Word 0: address |
+| h06 | Clear color | u8 cmd | Word 0: color (RGBA) |
+| h07 | Clear depth | u8 cmd | Word 0: depth (float) |
+| hFF | End queue | u8 cmd, u24 token | n/a |
 
 ## Command Processing
 As each command queue is processed by the VDP, an interrupt is generated. While handling this interrupt, the CPU can poll the contents of the CMD register to retrieve the "token" value of the command queue that was just processed - this is the same value which is encoded in the "end queue" command. This can be used to determine when a given command queue has been processed by the VDP, and can therefore be reused or freed.
