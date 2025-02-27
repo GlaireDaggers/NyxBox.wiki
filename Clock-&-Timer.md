@@ -2,7 +2,7 @@ Several clock & timer registers are available to the CPU, mapped at h8000000 as 
 
 | Register | Address  | Usage | R/W   |
 | -------- | -------- | ----- | ----- |
-| STATUS   | h8000000 | bit 0: rtc enable, bit 1: counter enable, bit 2: counter reset, bit 3: counter latch | Read/Write |
+| STATUS   | h8000000 | bit 0: rtc enable, bit 1: counter enable, bit 2: counter reset | Read/Write |
 | TIME | h8000004 | Read to poll time, write to set time | Read/Write |
 | DATE | h8000008 | Read to poll date, write to set date (0xYYYYMMDD) | Read/Write |
 | CTRLO | h800000C | Read to poll low 32 bits of counter | Read |
