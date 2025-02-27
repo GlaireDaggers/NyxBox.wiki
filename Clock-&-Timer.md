@@ -17,6 +17,6 @@ If RTC bit of STATUS is enabled, the TIME register will count up at 1Hz. At 8640
 If RTC bit of STATUS is disabled, the TIME and DATE registers can both be written to update the current date & time.
 
 ## Counters
-A pair of 64-bit microsecond-precision counters are also available, each with an associated "enable" bit as well as a "reset" bit which will reset the counter to 0. Additionally, each counter can be set to generate interrupts at a given period - if the associated "interrupt enable" bit is set, and the associated CTR*P register is set to a non-zero value, the counter will reset to zero on reaching the given value & generate an interrupt
+A pair of 64-bit microsecond-precision counters are also available, each with an associated "enable" bit as well as a "reset" bit which will reset the counter to 0. Additionally, each counter can be set to generate interrupts at a given period - if the associated "interrupt enable" bit is set, and the associated CTR\*P register is set to a non-zero value, the counter will reset to zero on reaching the given value & generate an interrupt
 
-NOTE: Reading CTR*LO latches the internal counter value. When reading the full 64-bit pair, CTR*LO must be read *first* otherwise CTR*HI will not reflect the correct value.
+NOTE: Reading CTR\*LO latches the internal counter value. When reading the full 64-bit pair, CTR\*LO must be read *first* otherwise CTR\*HI will not reflect the correct value.
