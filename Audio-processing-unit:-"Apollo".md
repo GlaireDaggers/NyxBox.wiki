@@ -38,8 +38,8 @@ Voices are presented to the mixer as a linked list of voice data. Each voice str
 
 - u32 loop (loop point of signed 16-bit sample data)
 - u32 end (end of sample data)
-- u32 offset (current offset from beginning of sample in Q10 fixed point format)
-- u16 rate (sample step per output sample in Q10 fixed point format)
+- u32 offset (current offset from beginning of sample in Q12 fixed point format)
+- u32 rate (sample step per output sample in Q12 fixed point format)
 - u8 volfl (scale of left channel)
 - u8 volfr (scale of right channel)
 - u8 volbl (scale of back left channel)
