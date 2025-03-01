@@ -23,8 +23,9 @@ From the audio CPU:
 ## Mailbox registers
 | Register | Address  | Usage | R/W   |
 | -------- | -------- | ----- | ----- |
-| TX | h100000 | Write to push words onto mailbox FIFO | Write |
-| RX | h100004 | Read to pull words from mailbox FIFO | Read |
+| STATUS   | h100000 | bit 0: tx fifo empty, bit 1: tx fifo full, bit 2: rx fifo empty, bit 3: rx fifo full, bit 4: rx intr enable | Read/Write |
+| TX | h100004 | Write to push words onto mailbox FIFO | Write |
+| RX | h100008 | Read to pull words from mailbox FIFO | Read |
 
 ## Audio mixer registers
 | Register | Address  | Usage | R/W   |
