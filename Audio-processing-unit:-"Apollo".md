@@ -14,15 +14,26 @@ The registers exposed to the main CPU are mapped at h9000000 as follows:
 
 In order to initialize the audio system, the main CPU should first write to STATUS register with bit 0 set to hold the audio CPU in reset, DMA program code into Audio RAM, then write to STATUS register with bit 0 unset to clear reset.
 
-From the audio CPU, audio RAM is mapped at the very beginning of the address space (from h000000 to h0FFFFF). The hardware mixer registers are mapped beginning at h100000 as follows:
+From the audio CPU:
 
+- Audio RAM is mapped at the very beginning of the address space (from h000000 to h0FFFFF).
+- Mailbox registers are mapped at h100000
+- The hardware mixer registers are mapped beginning at h200000
+
+## Mailbox registers
 | Register | Address  | Usage | R/W   |
 | -------- | -------- | ----- | ----- |
-| STATUS | h100000 | bit 0: mixer busy/idle, bit 1: mix intr enable, bit 2: fifo intr enable, bit 3: surround enable, bit 4: timer intr enable | Read |
-| VLIST | h100004 | Write to begin processing voice list at given address | Write |
-| VADDR | h100008 | Address of mixing buffer | Write |
-| VLEN | h10000C | Length of mixing buffer | Write |
-| TIMER | h100010 | Period of timer interrupt in samples | Write |
+| TX | h100000 | Write to push words onto mailbox FIFO | Write |
+| RX | h100004 | Read to pull words from mailbox FIFO | Read |
+
+## Audio mixer registers
+| Register | Address  | Usage | R/W   |
+| -------- | -------- | ----- | ----- |
+| STATUS | h200000 | bit 0: mixer busy/idle, bit 1: mix intr enable, bit 2: fifo intr enable, bit 3: surround enable, bit 4: timer intr enable | Read/Write |
+| VLIST | h200004 | Write to begin processing voice list at given address | Write |
+| VADDR | h200008 | Address of mixing buffer | Write |
+| VLEN | h20000C | Length of mixing buffer | Write |
+| TIMER | h200010 | Period of timer interrupt in samples | Write |
 
 If bit 1 of STATUS is set, the hardware mixer will generate an interrupt whenever it has finished processing a list of voices written to the VLIST register, indicating that a buffer of samples is now available at the address given by VADDR.
 
