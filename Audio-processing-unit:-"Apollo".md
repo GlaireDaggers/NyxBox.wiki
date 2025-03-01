@@ -8,7 +8,7 @@ The registers exposed to the main CPU are mapped at h9000000 as follows:
 
 | Register | Address  | Usage | R/W   |
 | -------- | -------- | ----- | ----- |
-| STATUS   | h9000000 | bit 0: audio cpu reset/ready, bit 1: tx fifo empty, bit 2: tx fifo full, bit 3: rx fifo empty, bit 4: rx fifo full | Read/Write |
+| STATUS   | h9000000 | bit 0: audio cpu reset/ready, bit 1: tx fifo empty, bit 2: tx fifo full, bit 3: rx fifo empty, bit 4: rx fifo full, bit 5: rx intr enable | Read/Write |
 | TX   | h9000004 | Write to push words onto mailbox FIFO | Write |
 | RX   | h9000008 | Read to pull words from mailbox FIFO | Read |
 
