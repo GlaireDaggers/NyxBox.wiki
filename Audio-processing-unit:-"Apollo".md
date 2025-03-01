@@ -32,8 +32,9 @@ From the audio CPU:
 | STATUS | h200000 | bit 0: mixer busy/idle, bit 1: mix intr enable, bit 2: fifo intr enable, bit 3: surround enable, bit 4: timer intr enable | Read/Write |
 | VLIST | h200004 | Write to begin processing voice list at given address | Write |
 | VADDR | h200008 | Address of mixing buffer | Write |
-| VLEN | h20000C | Length of mixing buffer | Write |
-| TIMER | h200010 | Period of timer interrupt in samples | Write |
+| OADDR | h20000C | Address of output buffer | Write |
+| VLEN | h200010 | Length of mixing buffer | Write |
+| TIMER | h200014 | Period of timer interrupt in samples | Write |
 
 If bit 1 of STATUS is set, the hardware mixer will generate an interrupt whenever it has finished processing a list of voices written to the VLIST register, indicating that a buffer of samples is now available at the address given by VADDR.
 
@@ -61,3 +62,6 @@ The mixer will iterate through each voice in the linked list (up to a maximum of
 
 ## Audio effects
 There is no hardware support for adding effects such as reverb. However, the audio CPU can submit a list of voices to be mixed, wait for the mixing interrupt, and then perform its own arbitrary processing on the resulting audio buffers.
+
+## Double buffering
+In order to give enough leeway to both the audio CPU and the hardware mixer, the buffer that's being mixed should not be the same as the buffer that's being fed to the output FIFO. One way to accomplish this is by double buffering - two separate buffer regions are reserved in memory. As one buffer plays, the other buffer is processed and then the CPU goes to sleep. When the first buffer has finished playing & generates an interrupt, the CPU will set the OADDR register to the buffer that was just mixed, then mix and process the next buffer ahead of time before going back to sleep. This ensures that sample data is always available for output.
