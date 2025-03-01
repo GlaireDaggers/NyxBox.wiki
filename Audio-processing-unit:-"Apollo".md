@@ -58,3 +58,6 @@ Voices are presented to the mixer as a linked list of voice data. Each voice str
 - u32 next (hFFFFFFFF to indicate last entry in list)
 
 The mixer will iterate through each voice in the linked list (up to a maximum of 64) and mix PCM data into the output buffers. The voice's "offset" parameter will be updated in-place with each sample. If the voice's "offset" parameter points to an area of memory which is beyond the end of the sample data, it will be skipped (NOTE: this can be used to implement non-looping sounds - setting the "loop" parameter to be equal to the "end" parameter will cause playback of the voice to halt on reaching the end)
+
+## Audio effects
+There is no hardware support for adding effects such as reverb. However, the audio CPU can submit a list of voices to be mixed, wait for the mixing interrupt, and then perform its own arbitrary processing on the resulting audio buffers.
