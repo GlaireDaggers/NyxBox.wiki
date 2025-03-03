@@ -47,7 +47,7 @@ Bits 4..6 of DISPLAY indicate output display mode. This is one of the following 
 NOTE: The display mode must be selected according to the type of cable connected (if a VGA cable is connected, but an NTSC or PAL mode is selected, no image will be displayed).
 The dimensions of the rendered image pointed to by the internal DBADDR register must additionally match the selected output mode, otherwise the image will appear corrupt.
 
-\* The exact output format & refresh rate depends on the console's region - PAL region consoles will output a 25 or 50Hz PAL signal, whereas NTSC region consoles will output a 30 or 60Hz NTSC signal.
+\* The exact output format & refresh rate depends on the console's region - PAL region consoles using one these display modes will output a 25 or 50Hz PAL signal, whereas NTSC region consoles will output a 30 or 60Hz NTSC signal.
 
 ## Command Queues
 The CMD register is used to push the address of a command queue onto an internal FIFO. A command queue is a sequential series of command packets, terminated by an "end of queue" command. Each command packet has a 32-bit header. The lower 8 bits of the header indicate the command type. The remaining bits can vary depending on the command type. Each command may be further followed by one or more parameter words.
