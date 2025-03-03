@@ -6,7 +6,7 @@ A handful of registers are visible to the CPU, memory mapped at h3000000. These 
 | -------- | -------- | ----- | ----- |
 | STATUS   | h3000000 | bit 0: reset/ready, bit 1: cmd FIFO empty, bit 2: cmd FIFO full, bit 3..4: error status | Read/Write |
 | CMD      | h3000004 | Write to push address of command queue onto FIFO. Read to retrieve token of last processed command queue | Read/Write |
-| DISPLAY  | h3000008 | bit 0..1: display cable type, bit 2: display enable, bit 3: enable interlace filter, bit 4..7: display mode | Read/Write |
+| DISPLAY  | h3000008 | bit 0..1: display cable type, bit 2: display enable, bit 3: enable anti-flicker filter, bit 4..7: display mode, bit 8: interlace lineskip | Read/Write |
 
 ## Reset/initialization
 On startup or reset, the CPU should issue a reset to the VDP. This can be done by writing a value with bit 0 set to the STATUS register. The CPU should then poll the STATUS register - while bit 0 is set, the VDP is still in reset. Once bit 0 is unset, the VDP is ready to receive commands.
@@ -30,7 +30,7 @@ The least significant 2 bits of DISPLAY indicate which type of cable is currentl
 
 Bit 2 of DISPLAY can be used to enable or disable the display. Writing a value with bit 2 set enables the display, writing a value with bit 2 unset blanks the display.
 
-Bit 3 of DISPLAY enables interlace compensation. This applies a vertical smoothing filter to the image to reduce comb artifacts when an interlaced mode is selected.
+Bit 3 of DISPLAY enables anti-flicker filtering. This applies a vertical smoothing filter to the image to reduce flickering artifacts when outputting interlaced video.
 
 Bits 4..7 of DISPLAY indicate output display mode. This is one of the following values:
 
@@ -46,6 +46,8 @@ Bits 4..7 of DISPLAY indicate output display mode. This is one of the following 
 | 07 | PAL 320x240p 50Hz |
 | 08 | PAL 640x480p 25Hz |
 | 09 | PAL 640x480i 50Hz |
+
+Bit 8 of DISPLAY controls lineskip when outputting interlaced video. For a 640x480i signal, the display signal actually expects a 640x240 buffer in VRAM to draw as a single field. However, for convenience, you can enable "lineskip" which will instead draw every other line of a 640x480 buffer. In order to properly alternate fields when using lineskip, when setting the address of the next display buffer you should offset the address by a single line.
 
 NOTES:
 - The display mode must be selected according to the type of cable connected (if a VGA cable is connected, but an NTSC or PAL mode is selected, no image will be displayed).  
