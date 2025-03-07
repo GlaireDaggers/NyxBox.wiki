@@ -1,0 +1,1 @@
+A small 64-byte battery backed SRAM is mapped to the range hB000000-hB00003F. This is used to persist user settings such as clock configuration, language, etc.
