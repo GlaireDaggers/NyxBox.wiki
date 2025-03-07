@@ -1,14 +1,16 @@
-There are 6 possible formats for textures - four uncompressed formats, and two block-based compressed formats:
+There are 6 possible formats for textures - five uncompressed formats, and one block-based compressed formats:
 - RGB565 (uncompressed, 16bpp)
 - RGBA5551 (uncompressed, 16bpp)
 - RGBA4444 (uncompressed, 16bpp)
 - RGBA8888 (uncompressed, 32bpp)
-- NXTC0 (compressed, 4bpp)
-- NXTC1 (compressed, 4bpp)
+- A8 (uncompressed, 8bpp)
+- NXTC (compressed, 4bpp)
 
 ## Texture Compression: NXTC
-NXTC ("NyX Texture Compression") is a block based compressed texture format inspired by Color Cell Compression. Textures are divided into 4x4 blocks, and each block encodes a pair of 24-bit colors plus a 16-bit mask, where each bit selects one of the two colors. There are two possible modes, which defines the format of the color pair: Mode 0 stores colors as RGB888, Mode 1 stores colors as RGBA6666.
+NXTC ("NyX Texture Compression") is a block based compressed texture format inspired by Color Cell Compression. Textures are divided into 4x4 blocks, and each block encodes a pair of 24-bit RGB colors plus a 16-bit mask, where each bit selects one of the two colors.
 The total size of each block is 64 bits.
+
+NXTC cannot encode transparency - however, the dual texture pipeline can be used to combine an NXTC compressed texture with a separate 8bpp alpha mask.
 
 ## Texture Swizzle
 Textures may optionally be swizzled, which is strongly encouraged to reduce cache misses & improve rendering speed. For uncompressed textures, swizzling is performed per pixel. For compressed textures, swizzling is performed per block.
