@@ -8,15 +8,13 @@ The external interrupt numbers are as follows, beginning with interrupt 16:
 
 | Interrupt Number | Source |
 | -------- | -------- |
-| 16 | Clock timer 0 |
-| 17 | Clock timer 1 |
-| 18 | Disc controller response |
-| 19 | Audio CPU rx data available |
-| 20 | Ethernet controller rx data available |
-| 21 | DMA operation complete |
-| 22 | Peripheral bus rx data available |
-| 23 | UART rx data available |
-| 24 | VDP vsync |
-| 25 | VDP command queue processed |
-| 26 | VDP fault |
-| 27..48 | Reserved |
+| 16 | Disc controller response |
+| 17 | Audio CPU rx data available |
+| 18 | Ethernet controller rx data available |
+| 19 | DMA operation complete |
+| 20 | Peripheral bus rx data available |
+| 21 | UART rx data available |
+| 22 | VDP vsync |
+| 23 | VDP command queue processed |
+| 24 | VDP fault |
+| 25..48 | Reserved |
