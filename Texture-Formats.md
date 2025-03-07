@@ -6,7 +6,7 @@ There are 6 possible formats for textures - four uncompressed formats, and two b
 - NXTC0 (compressed, 4bpp)
 - NXTC1 (compressed, 4bpp)
 
-## Texture Compression: NBTC
+## Texture Compression: NXTC
 NXTC ("NyX Texture Compression") is a block based compressed texture format inspired by Color Cell Compression. Textures are divided into 4x4 blocks, and each block encodes a pair of 24-bit colors plus a 16-bit mask, where each bit selects one of the two colors. There are two possible modes, which defines the format of the color pair: Mode 0 stores colors as RGB888, Mode 1 stores colors as RGBA6666.
 The total size of each block is 64 bits.
 
