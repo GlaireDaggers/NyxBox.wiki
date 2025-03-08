@@ -24,7 +24,7 @@ The least significant 2 bits of DISPLAY indicate which type of cable is currentl
 
 Bit 2 of DISPLAY can be used to enable or disable the display. Writing a value with bit 2 set enables the display, writing a value with bit 2 unset blanks the display.
 
-Bit 3 of DISPLAY enables anti-flicker filtering. This applies a vertical smoothing filter to the image to reduce flickering artifacts when outputting interlaced video.
+Bit 3 of DISPLAY enables anti-flicker filtering. This applies a vertical lowpass filter to the image to reduce flickering artifacts when outputting interlaced video.
 
 Bits 4..7 of DISPLAY indicate output display mode. This is one of the following values:
 
@@ -37,7 +37,7 @@ Bits 4..7 of DISPLAY indicate output display mode. This is one of the following 
 | 04 | NTSC 320x240p 60Hz |
 | 05 | NTSC 640x480p 30Hz |
 | 06 | NTSC 640x480i 60Hz |
-| 07 | PAL 320x244p 50Hz |
+| 07 | PAL 320x288p 50Hz |
 | 08 | PAL 640x576p 25Hz |
 | 09 | PAL 640x576i 50Hz |
 
@@ -58,12 +58,12 @@ The command types are as follows:
 | h04 | Draw line strip | u8 cmd, u24 primitive count | Word 0: address |
 | h05 | Clear color | u8 cmd | Word 0: color (RGBA) |
 | h06 | Clear depth | u8 cmd | Word 0: depth (float) |
-| h07 | Copy EFB -> TRAM | u8 cmd | Word 0: VRAM address |
+| h07 | Copy EFB -> VRAM | u8 cmd | Word 0: VRAM address |
 | h07 | Copy EFB -> XFB | u8 cmd | n/a |
 | hFF | Sync | u8 cmd, u24 token | n/a |
 
 ## Command Processing
-When a "Sync" command is processed, a token is pushed onto the sync FIFO and an interrupt is generated. Reading from the CMD register will pull words from the sync FIFO. This can be used to synchronize the CPU and GPU, wait until specific workloads have been processed on the GPU, etc. For example, if a list of commands renders into the EFB and then copies into TRAM, the CPU can use the Sync command to wait until rendering is finished and then DMA the copied framebuffer data into main RAM.
+When a "Sync" command is processed, a token is pushed onto the sync FIFO and an interrupt is generated. Reading from the CMD register will pull words from the sync FIFO. This can be used to synchronize the CPU and GPU, wait until specific workloads have been processed on the GPU, etc. For example, if a list of commands renders into the EFB and then copies into VRAM, the CPU can use the Sync command to wait until rendering is finished and then DMA the copied framebuffer data into main RAM.
 
 ## Internal VDP registers
 These "registers" are used to control various aspects of how geometry is rendered. To avoid having to explicitly synchronize with the VDP, these registers can only be set from a command queue.
@@ -106,6 +106,12 @@ These "registers" are used to control various aspects of how geometry is rendere
 | 201 | TU0ADDR | Address of texture to be sampled by TU0 |
 | 202 | TU1ADDR | Address of texture to be sampled by TU1 |
 | 203 | TCOMBINE | bit 0..2: tex combine, bit 3..5: vtx combine |
+
+## EFB, XFB, and VRAM
+There are three pieces of memory associated with the VDP.
+- The EFB contains the framebuffer that is currently being rendered. The FBDIM register is used to set the dimensions of this framebuffer, up to a maximum of 640x576.
+- The XFB contains the framebuffer that is scanned to the video output hardware. When a frame has finished rendering, it must be copied to the XFB in order to present it to the screen. The dimensions of this buffer are controlled via the mode bits of the DISPLAY register.
+- VRAM contains both vertex & data.
 
 ## Depth Compare Op
 Allowed values for depth compare op (encoded in bits 2..4 of DEPTH register):
@@ -179,6 +185,8 @@ The draw commands (draw triangle list/strip, draw line list/strip) take as input
 - ubyte4 color1
 
 The exact layout of each vertex can be configured by the vertex layout registers - controlling stride of each vertex in words as well as offset of each individual field above from a given vertex address. Note that technically "normal" is optional - all lights can be disabled & "lbase" can be set to pure white to disable lighting, and the normal field will therefore be unused. Additionally, "texcoord0" and "texcoord1" will be similarly unused if the associated texture unit is disabled.
+
+Position will be transformed by the matrix specified in the PMTX* registers. Normal will be transformed by the matrix specified in the NMTX* registers. Texcoord 0 and 1 will be modified by the matrices specified in T0MTX* and T1MTX*, respectively. Finally, up to 8 lights specified in the L* light param registers will be used along with the normal to shade the vertex, the results of which are multiplied against color0.
 
 ## Texture Combine Pipeline
 The VDP features a three-step texture combine pipeline - first, the output of TU0 and TU1 are combined. Next, this is combined with color0. Finally, this is summed with color1. This pipeline can be visualized as follows:
