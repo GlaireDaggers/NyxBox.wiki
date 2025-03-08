@@ -2,11 +2,10 @@ The NyxBox ethernet controller is responsible for sending & receiving data encod
 
 | Register | Address  | Usage | R/W   |
 | -------- | -------- | ----- | ----- |
-| STATUS | h4000000 | bit 0: reset/ready, bit 1: enable unicast, bit 2: enable multicast, bit 3: tx FIFO empty, bit 4: tx FIFO full, bit 5: rx FIFO empty, bit 6: rx FIFO full | Read/Write |
-| TX | h4000004 | Write to push bytes into TX buffer (low 8 bits only) | Write |
-| RX | h4000008 | Read to pull bytes from RX buffer | Read |
-| MACLO | h400000C | MAC address (bytes 0, 1, 2, 3) | Read |
-| MACHI | h4000010 | MAC address (bytes 4, 5) | Read |
+| STATUS | h4000000 | bit 0: reset/ready, bit 1: enable unicast, bit 2: enable multicast, bit 3: tx FIFO empty, bit 4: tx FIFO full, bit 5: rx FIFO empty, bit 6: rx FIFO full | Read/Write (u8) |
+| TX | h4000001 | Write to push bytes into TX buffer | Write (u8) |
+| RX | h4000002 | Read to pull bytes from RX buffer | Read (u8) |
+| MACO..MAC5 | h4000003 .. h4000008 | 6-byte MAC address | Read (u8) |
 
 To send a packet, data must be wrapped in the following frame format:
 
