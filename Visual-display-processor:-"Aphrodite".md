@@ -111,6 +111,19 @@ There are three pieces of memory associated with the VDP.
 - The XFB contains the framebuffer that is scanned to the video output hardware. When a frame has finished rendering, it must be copied to the XFB in order to present it to the screen. The dimensions of this buffer are controlled via the mode bits of the DISPLAY register.
 - VRAM contains both vertex & data.
 
+## Fog Lookup
+When fog is enabled (bit 0 of FOGENCOL), a fog density will be calculated per pixel and used to blend a fog color with the final output color. The fog density is calculated by using the interpolated z/w coordinate to index into the 64-entry "fog table", linearly interpolating between neighboring table entries as needed.
+
+Thus, in order to implement fog effects, fog density values across the entire depth range must be precalculated. You may compute a "distance" value for each table entry using the following formula:
+
+```
+for (int i = 0; i < 64; i++) {
+    float depth = (float)i / 64.0;
+    float dist = 2.0 * z_near * z_far / (z_far + z_near - depth * (z_far - z_near));
+    // compute fog density from 'dist' coordinate
+}
+```
+
 ## Depth Compare Op
 Allowed values for depth compare op (encoded in bits 2..4 of DEPTH register):
 | Value | Type |
