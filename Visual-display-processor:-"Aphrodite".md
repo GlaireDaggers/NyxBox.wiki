@@ -60,7 +60,7 @@ The command types are as follows:
 | h08 | Copy EFB -> XFB | u8 cmd | n/a |
 | hFF | Sync | u8 cmd, u24 token | n/a |
 
-## Command Processing
+## Command Synchronization
 When a "Sync" command is processed, a token is pushed onto the sync FIFO and an interrupt is generated. Reading from the CMD register will pull words from the sync FIFO. This can be used to synchronize the CPU and GPU, wait until specific workloads have been processed on the GPU, etc. For example, if a list of commands renders into the EFB and then copies into VRAM, the CPU can use the Sync command to wait until rendering is finished and then DMA the copied framebuffer data into main RAM.
 
 ## Internal VDP registers
