@@ -55,7 +55,7 @@ The command types are as follows:
 | h03 | Draw line list | u8 cmd, u24 primitive count | Word 0: address |
 | h04 | Draw line strip | u8 cmd, u24 primitive count | Word 0: address |
 | h05 | Clear color | u8 cmd | Word 0: color (RGBA) |
-| h06 | Clear depth | u8 cmd | Word 0: depth (float) |
+| h06 | Clear depth+stencil | u8 cmd | Word 0: depth (u24) + stencil (u8) |
 | h07 | Copy EFB -> VRAM | u8 cmd | Word 0: VRAM address |
 | h08 | Copy EFB -> XFB | u8 cmd | n/a |
 | hFF | Sync | u8 cmd, u24 token | n/a |
@@ -97,8 +97,8 @@ These "registers" are used to control various aspects of how geometry is rendere
 | 194 | CLIPWH | lower 16 bits: clip rect width, upper 16 bits: clip rect height |
 | 195 | VPXY | lower 16 bits: viewport rect X, upper 16 bits: viewport rect Y |
 | 196 | VPWH | lower 16 bits: viewport rect width, upper 16 bits: viewport rect height |
-| 197 | DEPTH | bit 0: depth write enable, bit 1: depth test enable, bit 2..4: depth compare op |
-| 198 | BLEND | bit 0: blend enable, bit 1..2: blend equation, bit 3..6: src factor, bit 7..10: dst factor |
+| 197 | DSCONF | bit 0: depth write enable, bit 1: depth test enable, bit 2..4: depth compare op, bit 5: stencil write enable, bit 6: stencil test enable, bit 7..14: stencil mask, bit 15..22: stencil ref, bit 23..25: stencil compare op, bit 26..28: stencil pass op, bit 29..31: stencil fail op |
+| 198 | BCONF | bit 0: blend enable, bit 1..2: blend equation, bit 3..6: src factor, bit 7..10: dst factor |
 | 199 | CULL | bit 0: enable backface culling, bit 1: winding order |
 | 200 | TUCONF | bit 0: enable, bit 1: filter, bit 2: wrap U, bit 3: wrap V, bit 4..6: format, bit 7..9: log2(size x) - 1, bit 10..12: log2(size y) - 1, bit 13: swizzle enable, bit 14: mip enable, bit 15: reserved (repeat for remaining 16 bits - lower 16 bits correspond to TU0, upper 16 bits correspond to TU1 |
 | 201 | TU0ADDR | Address of texture to be sampled by TU0 |
@@ -125,7 +125,7 @@ for (int i = 0; i < 64; i++) {
 ```
 
 ## Depth Compare Op
-Allowed values for depth compare op (encoded in bits 2..4 of DEPTH register):
+Allowed values for depth compare op (encoded in bits 2..4 of DCONF register):
 | Value | Type |
 | -------- | -------- |
 | 0 | NEVER |
@@ -137,8 +137,21 @@ Allowed values for depth compare op (encoded in bits 2..4 of DEPTH register):
 | 6 | GREATER |
 | 7 | GEQUAL |
 
+## Stencil Op
+Allowed values for stencil pass/fail ops (encoded in bits 26..28 and 29..31 of DCONF register):
+| Value | Type |
+| -------- | -------- |
+| 0 | KEEP |
+| 1 | REPLACE |
+| 2 | ZERO |
+| 3 | INC |
+| 4 | DEC |
+| 5 | INC_WR |
+| 6 | DEC_WR |
+| 7 | INVERT |
+
 ## Blend Equation
-Allowed values for blend equation (encoded in bits 1..2 of BLEND register):
+Allowed values for blend equation (encoded in bits 1..2 of BCONF register):
 | Value | Type |
 | -------- | -------- |
 | 0 | ADD |
@@ -146,7 +159,7 @@ Allowed values for blend equation (encoded in bits 1..2 of BLEND register):
 | 2 | INV_SUBTRACT |
 
 ## Blend Factor
-Allowed values for src & dst factors (encoded in bits 3..6 and bits 7..10 of BLEND register):
+Allowed values for src & dst factors (encoded in bits 3..6 and bits 7..10 of BCONF register):
 | Value | Type |
 | -------- | -------- |
 | 0 | ZERO |
