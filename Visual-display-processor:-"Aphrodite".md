@@ -57,7 +57,7 @@ The command types are as follows:
 | h05 | Clear color | u8 cmd | Word 0: color (RGBA) |
 | h06 | Clear depth | u8 cmd | Word 0: depth (float) |
 | h07 | Copy EFB -> VRAM | u8 cmd | Word 0: VRAM address |
-| h07 | Copy EFB -> XFB | u8 cmd | n/a |
+| h08 | Copy EFB -> XFB | u8 cmd | n/a |
 | hFF | Sync | u8 cmd, u24 token | n/a |
 
 ## Command Processing
