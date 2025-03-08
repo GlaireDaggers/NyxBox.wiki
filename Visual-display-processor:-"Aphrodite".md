@@ -26,20 +26,18 @@ Bit 2 of DISPLAY can be used to enable or disable the display. Writing a value w
 
 Bit 3 of DISPLAY enables anti-flicker filtering. This applies a vertical lowpass filter to the image to reduce flickering artifacts when outputting interlaced video.
 
-Bits 4..7 of DISPLAY indicate output display mode. This is one of the following values:
+Bits 4..6 of DISPLAY indicate output display mode. This is one of the following values:
 
 | Value | Display mode |
 | ---- | ---- |
-| 00 | VGA 320x240p 60Hz |
-| 01 | VGA 640x480p 60Hz |
-| 02 | VGA 800x600p 60Hz |
-| 03 | VGA 1024x768p 60Hz |
-| 04 | NTSC 320x240p 60Hz |
-| 05 | NTSC 640x480p 30Hz |
-| 06 | NTSC 640x480i 60Hz |
-| 07 | PAL 320x288p 50Hz |
-| 08 | PAL 640x576p 25Hz |
-| 09 | PAL 640x576i 50Hz |
+| 0 | VGA 320x240p 60Hz |
+| 1 | VGA 640x480p 60Hz |
+| 2 | NTSC 320x240p 60Hz |
+| 3 | NTSC 640x480p 30Hz |
+| 4 | NTSC 640x480i 60Hz |
+| 5 | PAL 320x288p 50Hz |
+| 6 | PAL 640x576p 25Hz |
+| 7 | PAL 640x576i 50Hz |
 
 NOTES:
 - The display mode must be selected according to the type of cable connected (if a VGA cable is connected, but an NTSC or PAL mode is selected, no image will be displayed).
