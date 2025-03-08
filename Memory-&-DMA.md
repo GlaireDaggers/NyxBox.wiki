@@ -12,11 +12,11 @@ The DMA controller's registers are mapped at h7000000 as follows:
 
 | Register | Address  | Usage | R/W   |
 | -------- | -------- | ----- | ----- |
-| STATUS | h7000000 | bit 0: reset/ready, bit 1: busy/idle | Read/Write (u8) |
-| TMODE | h7000001 | Selects transfer mode | Write (u8) |
-| SIZE | h7000002 | Selects transfer size in words | Write (u16) |
-| SRCADDR | h7000004 | Selects source address | Write (u32) |
-| DSTADDR | h7000008 | Selects destination address & begins the transfer | Write (u32) |
+| STATUS | h7000000 | bit 0: reset/ready, bit 1: busy/idle | Read/Write |
+| TMODE | h7000004 | Selects transfer mode | Write |
+| SIZE | h7000008 | Selects transfer size in words | Write |
+| SRCADDR | h700000C | Selects source address | Write |
+| DSTADDR | h7000010 | Selects destination address & begins the transfer | Write |
 
 The available modes are as follows:
 | Value | Type  |
