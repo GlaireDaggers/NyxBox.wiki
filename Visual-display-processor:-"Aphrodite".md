@@ -1,238 +1,132 @@
-The VDP in NyxBox, codenamed "Aphrodite", is responsible for processing user commands, drawing 3D graphics, & presenting the rendered framebuffer to the screen.
+The VDP in NyxBox, codenamed "Aphrodite", is responsible for drawing 3D graphics to a framebuffer, which can later be presented to the screen. It is a tile based fixed function renderer - each tile core can independently render a 32x32 portion of the screen.
 
 A handful of registers are visible to the CPU, memory mapped at h3000000. These registers are as follows:
 
 | Register | Address  | Usage | R/W   |
 | -------- | -------- | ----- | ----- |
-| STATUS   | h3000000 | bit 0: reset/ready, bit 1: cmd FIFO empty, bit 2: cmd FIFO full, bit 3: sync FIFO empty, bit 4: sync FIFO full, bit 5: error status | Read/Write |
-| CMD      | h3000004 | Write to push word onto command FIFO. Read to pull word from sync FIFO | Read/Write |
-| DISPLAY  | h3000008 | bit 0..1: display cable type, bit 2: display enable, bit 3: enable anti-flicker filter, bit 4..7: display mode | Read/Write |
+| STATUS   | h3000000 | bit 0..3: tile core N reset, bit 4..7: tile core N cmd fifo empty, bit 8..11: tile core N cmd fifo full, bit 12..15: tile core N busy | Read/Write |
+| CMD0     | h3000004 | Write to push word onto tile core 0 command FIFO | Read/Write |
+| CMD1     | h3000008 | Write to push word onto tile core 1 command FIFO | Read/Write |
+| CMD2     | h300000C | Write to push word onto tile core 2 command FIFO | Read/Write |
+| CMD3     | h3000010 | Write to push word onto tile core 3 command FIFO | Read/Write |
 
 ## Reset/initialization
-On startup or reset, the CPU should issue a reset to the VDP. This can be done by writing a value with bit 0 set to the STATUS register. The CPU should then poll the STATUS register - while bit 0 is set, the VDP is still in reset. Once bit 0 is unset, the VDP is ready to receive commands.
+On startup or reset, the CPU should reset each tile core. This can be done by setting the first four bits of STATUS to b0000, waiting for a bit, and then setting the first four bits to b1111.
 
-## Error mode
-Bit 3 of STATUS can be polled to check if an error has been encountered. In this case the VDP will need to be reset.
+## Commands
+There are four tile cores available, and commands can be issued to each of them by writing to the associated command port (as long as the tile core's command FIFO is not full - you should first poll bits 8..11 in STATUS before writing to the register)
 
-## Display mode
-The least significant 2 bits of DISPLAY indicate which type of cable is currently plugged in, and is one of the following values:
-| Value | Cable type  |
-| ---- | ---- |
-| 00 | VGA |
-| 01 | Composite |
-| 10 | S-Video |
+| Value | Operation | Header (low 24 bits) | Parameters |
+| -------- | -------- | ----- | ----- |
+| h00 | Set Register | Register number | word 0: Value |
+| h01 | Clear tile color | n/a | word 0: RGBA color |
+| h02 | Clear tile depth+stencil | n/a | word 0: 24-bit depth, 8-bit stencil |
+| h03 | Read tile color from framebuffer | n/a | n/a |
+| h04 | Write tile color to framebuffer | n/a | n/a |
+| h05 | Draw triangles | Number of triangles | word 0: triangle start address |
 
-Bit 2 of DISPLAY can be used to enable or disable the display. Writing a value with bit 2 set enables the display, writing a value with bit 2 unset blanks the display.
+## Tile core registers
+Each tile core has the following registers:
 
-Bit 3 of DISPLAY enables anti-flicker filtering. This applies a vertical lowpass filter to the image to reduce flickering artifacts when outputting interlaced video.
-
-Bits 4..6 of DISPLAY indicate output display mode. This is one of the following values:
-
-| Value | Display mode |
-| ---- | ---- |
-| 0 | VGA 320x240p 60Hz |
-| 1 | VGA 640x480p 60Hz |
-| 2 | NTSC 320x240p 60Hz |
-| 3 | NTSC 640x480p 30Hz |
-| 4 | NTSC 640x480i 60Hz |
-| 5 | PAL 320x288p 50Hz |
-| 6 | PAL 640x576p 25Hz |
-| 7 | PAL 640x576i 50Hz |
-
-NOTES:
-- The display mode must be selected according to the type of cable connected (if a VGA cable is connected, but an NTSC or PAL mode is selected, no image will be displayed).
-- NTSC or PAL modes should be selected based on the region a game is intended to be released in - attempting to use a mode incompatible with a user's television may produce a distorted image.
-
-## Command Queues
-The CMD register is used to push command packets onto the command FIFO. Each command packet begins with a 32-bit header, optionally followed by parameter words.
-
-The command types are as follows:
-| Value | Command type | Header | Params |
-| ---- | ---- | ---- | ---- |
-| h00 | Write internal register | u8 cmd, u24 register index | Word 0: register value |
-| h01 | Draw triangle list | u8 cmd, u24 primitive count | Word 0: address |
-| h02 | Draw triangle strip | u8 cmd, u24 primitive count | Word 0: address |
-| h03 | Draw line list | u8 cmd, u24 primitive count | Word 0: address |
-| h04 | Draw line strip | u8 cmd, u24 primitive count | Word 0: address |
-| h05 | Clear color | u8 cmd | Word 0: color (RGBA) |
-| h06 | Clear depth+stencil | u8 cmd | Word 0: depth (u24) + stencil (u8) |
-| h07 | Copy EFB -> VRAM | u8 cmd | Word 0: VRAM address |
-| h08 | Copy EFB -> XFB | u8 cmd | n/a |
-| hFF | Sync | u8 cmd, u24 token | n/a |
-
-## Command Synchronization
-When a "Sync" command is processed, a token is pushed onto the sync FIFO and an interrupt is generated. Reading from the CMD register will pull words from the sync FIFO. This can be used to synchronize the CPU and GPU, wait until specific workloads have been processed on the GPU, etc. For example, if a list of commands renders into the EFB and then copies into VRAM, the CPU can use the Sync command to wait until rendering is finished and then DMA the copied framebuffer data into main RAM.
-
-## Internal VDP registers
-These "registers" are used to control various aspects of how geometry is rendered. To avoid having to explicitly synchronize with the VDP, these registers can only be set from a command queue.
-
-| Register Number | Register | Usage |
+| Number | Name | Usage |
 | -------- | -------- | ----- |
-| 0 | FBDIM | lower 16 bits: framebuffer width, upper 16 bits: framebuffer height |
-| 1 | VSTRIDE | Size of each vertex in a submitted draw list (in words) |
-| 2 | VPOS | Offset of "position" field from start of vertex |
-| 3 | VNRM | Offset of "normal" field from start of vertex |
-| 4 | VTX0 | Offset of "tex0" field from start of vertex |
-| 5 | VTX1 | Offset of "tex1" field from start of vertex |
-| 6 | VCL0 | Offset of "col0" field from start of vertex |
-| 7 | VCL0 | Offset of "col1" field from start of vertex |
-| 8..23 | PMTX00 .. PMTX33 | 4x4 column major transform matrix applied to "position" |
-| 24..39 | NMTX00 .. NMTX33 | 4x4 column major transform matrix applied to "normal" |
-| 40..51 | T0MTX00 .. T0MTX21 | 3x2 column major transform matrix applied to "tex0" |
-| 52..63 | T1MTX00 .. T1MTX21 | 3x2 column major transform matrix applied to "tex1" |
-| 64 | LBASE | Base lighting RGB |
-| 65 | L0FLAG | Light 0 flags (bit 0: enable, bit 1: omni, bit 2: dist atten, bit 3: angle atten) |
-| 66..68 | L0POSX/Y/Z | Light 0 position |
-| 69..71 | L0DIRX/Y/Z | Light 0 direction |
-| 72 | L0DC | Light 0 distance attenuation (constant) |
-| 73 | L0DL | Light 0 distance attenuation (linear) |
-| 74 | L0DQ | Light 0 distance attenuation (quadratic) |
-| 75 | L0A0 | Light 0 cos inner angle |
-| 76 | L0A1 | Light 0 cos outer angle |
-| 77 | L0A1 | Light 0 color |
-| 78..175 | (L1..L7 params) | (see L0 params above) |
-| 176 | FOGENCOL | bit 0: fog enable, bit 8..31: 24-bit RGB |
-| 177..192 | FOGTBL0..FOGTBL63 | Array of 64 1-byte values for fog density lookup |
-| 193 | CLIPXY | lower 16 bits: clip rect X, upper 16 bits: clip rect Y |
-| 194 | CLIPWH | lower 16 bits: clip rect width, upper 16 bits: clip rect height |
-| 195 | VPXY | lower 16 bits: viewport rect X, upper 16 bits: viewport rect Y |
-| 196 | VPWH | lower 16 bits: viewport rect width, upper 16 bits: viewport rect height |
-| 197 | DSCONF | bit 0: depth write enable, bit 1: depth test enable, bit 2..4: depth compare op, bit 5: stencil write enable, bit 6: stencil test enable, bit 7..14: stencil mask, bit 15..22: stencil ref, bit 23..25: stencil compare op, bit 26..28: stencil pass op, bit 29..31: stencil fail op |
-| 198 | BCONF | bit 0: blend enable, bit 1..2: blend equation, bit 3..6: src factor, bit 7..10: dst factor |
-| 199 | CULL | bit 0: enable backface culling, bit 1: winding order |
-| 200 | TUCONF | bit 0: enable, bit 1: filter, bit 2: wrap U, bit 3: wrap V, bit 4..6: format, bit 7..9: log2(size x) - 1, bit 10..12: log2(size y) - 1, bit 13: swizzle enable, bit 14: mip enable, bit 15: reserved (repeat for remaining 16 bits - lower 16 bits correspond to TU0, upper 16 bits correspond to TU1 |
-| 201 | TU0ADDR | Address of texture to be sampled by TU0 |
-| 202 | TU1ADDR | Address of texture to be sampled by TU1 |
-| 203 | TCOMBINE | bit 0..2: tex combine, bit 3..5: vtx combine |
+| 0 | FBADDR | Address of the framebuffer in shared memory |
+| 1 | FBDIM | Size of the framebuffer in pixels (low 16 bits: width, high 16 bits: height) |
+| 2 | TOFFS | Position of the tile within the framebuffer (low 16 bits: x offset, high 16 bits: y offset) |
+| 3 | BLCONF | Blend configuration (1 bit: blend_enable, 4 bits: blend_src, 4 bits: blend_dst, 1 bit: blend_op, 1 bit: alpha_test_enable, 8 bits: alpha_ref) |
+| 4 | DSCONF | Depth+stencil configuration (1 bit: depth_test_enable, 1 bit: depth_write_enable, 3 bits: depth_cmp, 1 bit: stencil_test_enable, 3 bits: stencil_cmp, 8 bits: stencil_mask, 8 bits: stencil_ref, 3 bits: stencil_fail, 3 bits: stencil_pass) |
+| 5 | TXCONF | Texture configuration (1 bit: tex_enable, 3 bits: tex_fmt, 1 bit: swizzle_enable, 4 bits: tex_size, 1 bit: enable_mip, 1 bit: enable_filter, 1 bit: wrap_s, 1 bit: wrap_t) |
+| 6 | TXADDR | Address of texture in shared memory |
+| 7 | FCONF | Fog config (1 bit: fog enable, 24 bits: fog color) |
+| 8..23 | FTBL | Fog density table (64 bytes) |
 
-## EFB, XFB, and VRAM
-There are three pieces of memory associated with the VDP.
-- The EFB contains the framebuffer that is currently being rendered. The FBDIM register is used to set the dimensions of this framebuffer, up to a maximum of 640x576.
-- The XFB contains the framebuffer that is scanned to the video output hardware. When a frame has finished rendering, it must be copied to the XFB in order to present it to the screen. The dimensions of this buffer are controlled via the mode bits of the DISPLAY register.
-- VRAM contains both vertex & data.
+## Triangle Layout
+When submitting triangles to be drawn by a tile core, each triangle is 21 words (84 bytes) and has the following layout:
 
-## Fog Lookup
-When fog is enabled (bit 0 of FOGENCOL), a fog density will be calculated per pixel and used to blend a fog color with the final output color. The fog density is calculated by using the interpolated z/w coordinate to index into the 64-entry "fog table", linearly interpolating between neighboring table entries as needed.
+| Byte offset | Name | Usage |
+| -------- | -------- | ----- |
+| 0 | POS0 | Vertex 0 screen position (low 16 bits: X, high 16 bits: Y) |
+| 4 | POS1 | Vertex 1 screen position (low 16 bits: X, high 16 bits: Y) |
+| 8 | POS2 | Vertex 2 screen position (low 16 bits: X, high 16 bits: Y) |
+| 12 | SR | Starting R color (12.12 fixed point) |
+| 15 | SG | Starting G color (12.12 fixed point) |
+| 18 | SB | Starting B color (12.12 fixed point) |
+| 21 | SA | Starting A color (12.12 fixed point) |
+| 24 | SZ | Starting Z coord (12.12 fixed point) |
+| 27 | SSW | Starting S/W coord (12.12 fixed point) |
+| 30 | STW | Starting T/W coord (12.12 fixed point) |
+| 33 | SWR | Starting 1/W coord (12.12 fixed point) |
+| 36 | DRDX | R delta wrt X (12.12 fixed point) |
+| 39 | DRDY | R delta wrt Y (12.12 fixed point) |
+| 42 | DGDX | G delta wrt X (12.12 fixed point) |
+| 45 | DGDY | G delta wrt Y (12.12 fixed point) |
+| 48 | DBDX | B delta wrt X (12.12 fixed point) |
+| 51 | DBDY | B delta wrt Y (12.12 fixed point) |
+| 54 | DADX | A delta wrt X (12.12 fixed point) |
+| 57 | DADY | A delta wrt Y (12.12 fixed point) |
+| 60 | DZDX | Z delta wrt X (12.12 fixed point) |
+| 64 | DZDY | Z delta wrt Y (12.12 fixed point) |
+| 67 | DSWDX | S/W coord delta wrt X (12.12 fixed point) |
+| 70 | DSWDY | S/W coord delta wrt Y (12.12 fixed point) |
+| 73 | DTWDX | T/W coord delta wrt X (12.12 fixed point) |
+| 76 | DTWDY | T/W coord delta wrt Y (12.12 fixed point) |
+| 79 | DWRDX | 1/W coord delta wrt X (12.12 fixed point) |
+| 82 | DWRDY | 1/W coord delta wrt Y (12.12 fixed point) |
 
-Thus, in order to implement fog effects, fog density values across the entire depth range must be precalculated. You may compute a "distance" value for each table entry using the following formula:
+The "starting" values are actually given as relative to an AABB encompassing the triangle, not the first vertex of the triangle. These values should be computed for the top left corner of the triangle's bounds using barycentric interpolation, and the delta X/Y values give the change in the associated value for each 1-pixel step along X or Y.
 
-```
-for (int i = 0; i < 64; i++) {
-    float depth = (float)i / 64.0;
-    float dist = 2.0 * z_near * z_far / (z_far + z_near - depth * (z_far - z_near));
-    // compute fog density from 'dist' coordinate
-}
-```
+## BLEND FACTOR
+Source/destination blend factors as configured in the BLCONF register may be given as one of the following:
+| Value | Name |
+| -------- | -------- |
+| 0 | ZERO |
+| 1 | ONE |
+| 2 | SRC_ALPHA |
+| 3 | DST_ALPHA |
+| 4 | SRC_COLOR |
+| 5 | DST_COLOR |
+| 6 | INV_SRC_ALPHA |
+| 7 | INV_DST_ALPHA |
+| 8 | INV_SRC_COLOR |
+| 9 | INV_DST_COLOR |
 
-## Depth Compare Op
-Allowed values for depth compare op (encoded in bits 2..4 of DCONF register):
-| Value | Type |
+## BLEND OP
+The blend operation as configured in the BLCONF register is either 0 (result = dst + src) or 1 (result = dst - src)
+
+## COMPARE OP
+The depth and stencil compare ops as configured in the DSCONF register may be given as one of the following:
+| Value | Name |
 | -------- | -------- |
 | 0 | NEVER |
 | 1 | ALWAYS |
 | 2 | EQUAL |
 | 3 | NOTEQUAL |
 | 4 | LESS |
-| 5 | LEQUAL |
-| 6 | GREATER |
+| 5 | GREATER |
+| 6 | LEQUAL |
 | 7 | GEQUAL |
 
-## Stencil Op
-Allowed values for stencil pass/fail ops (encoded in bits 26..28 and 29..31 of DCONF register):
-| Value | Type |
+## STENCIL FAIL/PASS OP
+The stencil fail/pass op as configured in the DSCONF register determines what value is written to the stencil buffer and may be given as one of the following:
+| Value | Name |
 | -------- | -------- |
 | 0 | KEEP |
 | 1 | REPLACE |
-| 2 | ZERO |
-| 3 | INC |
-| 4 | DEC |
-| 5 | INC_WR |
-| 6 | DEC_WR |
-| 7 | INVERT |
+| 2 | INC |
+| 3 | DEC |
+| 4 | INC_SAT |
+| 5 | DEC_SAT |
 
-## Blend Equation
-Allowed values for blend equation (encoded in bits 1..2 of BCONF register):
-| Value | Type |
-| -------- | -------- |
-| 0 | ADD |
-| 1 | SUBTRACT |
-| 2 | INV_SUBTRACT |
-
-## Blend Factor
-Allowed values for src & dst factors (encoded in bits 3..6 and bits 7..10 of BCONF register):
-| Value | Type |
-| -------- | -------- |
-| 0 | ZERO |
-| 1 | ONE |
-| 2 | SRC_COLOR |
-| 3 | SRC_ALPHA |
-| 4 | INV_SRC_COLOR |
-| 5 | INV_SRC_ALPHA |
-| 6 | DST_COLOR |
-| 7 | DST_ALPHA |
-| 8 | INV_DST_COLOR |
-| 9 | INV_DST_ALPHA |
-
-## Texture Format
-Allowed values for texture format (encoded in bits 4..6 and bits 20..22 of TUCONF register):
-| Value | Type |
+## TEXTURE FORMAT
+The texture format as configured in the TXCONF register may be given as one of the following:
+| Value | Name |
 | -------- | -------- |
 | 0 | RGB565 |
 | 1 | RGBA5551 |
-| 2 | RGBA4444 |
-| 3 | RGBA8888 |
+| 2 | RGBA8888 |
+| 3 | L8 |
 | 4 | A8 |
 | 5 | NXTC |
 
-## Texture/Vertex Combine Op
-Allowed values for tex combine op (encoded in bits 0..2 and 3..5 of TCOMBINE register):
-| Value | Type |
-| -------- | -------- |
-| 0 | NONE |
-| 1 | ADD |
-| 2 | SUB |
-| 3 | MIX |
-| 4 | MUL |
-| 5 | DOT3 |
-
-## Addressing
-Note: All address & stride values provided to the VDP are in units of **32-bit words**, not bytes.
-
-## Vertex Unit
-The draw commands (draw triangle list/strip, draw line list/strip) take as input a list of vertices in the following format:
-
-- vec3 position
-- vec3 normal
-- vec2 texcoord0
-- vec2 texcoord1
-- ubyte4 color0
-- ubyte4 color1
-
-The exact layout of each vertex can be configured by the vertex layout registers - controlling stride of each vertex in words as well as offset of each individual field above from a given vertex address. Note that technically "normal" is optional - all lights can be disabled & "lbase" can be set to pure white to disable lighting, and the normal field will therefore be unused. Additionally, "texcoord0" and "texcoord1" will be similarly unused if the associated texture unit is disabled.
-
-Position will be transformed by the matrix specified in the PMTX* registers. Normal will be transformed by the matrix specified in the NMTX* registers. Texcoord 0 and 1 will be modified by the matrices specified in T0MTX* and T1MTX*, respectively. Finally, up to 8 lights specified in the L* light param registers will be used along with the normal to shade the vertex, the results of which are multiplied against color0.
-
-## Texture Combine Pipeline
-The VDP features a three-step texture combine pipeline - first, the output of TU0 and TU1 are combined. Next, this is combined with color0. Finally, this is summed with color1. This pipeline can be visualized as follows:
-
-```
-┌──────┐    ┌──────┐
-│ TU0  │    │ TU1  │
-└──────┘    └──────┘
-   ║  ┌──────┐  ║
-   ╚═>A (OP) B<═╝
-      └──────┘
-┌──────┐  ║
-│ COL0 │  ╚═════╗
-└──────┘        ║
-   ║  ┌──────┐  ║  ┌──────┐
-   ╚═>A (OP) B<═╝  │ COL1 │
-      └──────┘     └──────┘
-          ║  ┌─────┐  ║
-          ╚═>A  +  B<═╝
-             └─────┘
-                ║
-                ╨
-              (out)
-```
-Note that the output of a texture unit will be plain white (255, 255, 255) if the unit is disabled.
+## TEXTURE SIZE
+Texture size is given as log2 of texture size. For example, a 512x512 texture would give a texture size of "9".
