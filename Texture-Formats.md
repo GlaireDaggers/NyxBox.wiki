@@ -1,8 +1,8 @@
 There are 6 possible formats for textures - five uncompressed formats, and one block-based compressed formats:
 - RGB565 (uncompressed, 16bpp)
 - RGBA5551 (uncompressed, 16bpp)
-- RGBA4444 (uncompressed, 16bpp)
 - RGBA8888 (uncompressed, 32bpp)
+- L8 (uncompressed, 8bpp)
 - A8 (uncompressed, 8bpp)
 - NXTC (compressed, 4bpp)
 
