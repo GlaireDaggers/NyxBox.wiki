@@ -10,7 +10,7 @@ There are 6 possible formats for textures - five uncompressed formats, and one b
 NXTC ("NyX Texture Compression") is a block based compressed texture format inspired by Color Cell Compression. Textures are divided into 4x4 blocks, and each block encodes a single 24-bit RGB "median color", an 8-bit "luma deviation scale", and finally an array of 16 "luma selectors", each a 2-bit index into the table [-1.0, -0.25, 0.25, 1.0]. The selected value is multiplied against the luma deviation scale and added to each R,G,B channel of the median color, clamped to the [0..255] range.
 The total size of each block is 64 bits.
 
-NXTC cannot encode transparency - however, the dual texture pipeline can be used to combine an NXTC compressed texture with a separate A8 alpha mask.
+Note that NXTC textures cannot represent transparency.
 
 ## Texture Swizzle
 Textures may optionally be swizzled, which is strongly encouraged to reduce cache misses & improve rendering speed. For uncompressed textures, swizzling is performed per pixel. For compressed textures, swizzling is performed per block.
